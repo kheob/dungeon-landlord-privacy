@@ -29,10 +29,9 @@ button.minor { background: #2b4a50; color: #f3efe2; }
 <img src="sign.png" alt="Dungeon Landlord" width="260" height="148">
 <section id="ask" hidden>
 <h1>Get the game for free</h1>
-<p>There are only a few codes, and each one works once. Which do you have?</p>
 <button data-phone="iPhone">iPhone or iPad</button>
 <button data-phone="Android">Android</button>
-<p class="small">To give you the same code if you come back, we keep a random number from this browser. We don't ask for your name or email. <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noreferrer">Cloudflare</a> checks that you're not a bot.</p>
+<p class="small">We don't ask for your name or email. <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noreferrer">Cloudflare</a> checks that you're not a bot.</p>
 </section>
 <section id="given" hidden>
 <h1>Here's your code</h1>
@@ -76,13 +75,14 @@ function sorry(why) {
   $('again').hidden = !again;
   show('sorry');
 }
-function person() { // a random number for this browser, not for the person
+function person(phone) { // a random number for this browser, one for each kind of phone, so that it can have a code for both
   const made = () => 'p' + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const key = 'codePerson' + phone;
   try {
-    if (!localStorage.codePerson) localStorage.codePerson = made();
-    return localStorage.codePerson;
+    if (!localStorage[key]) localStorage[key] = made();
+    return localStorage[key];
   } catch (e) { // storage is switched off: remember it while the page is open
-    return person.once = person.once || made();
+    return person[key] = person[key] || made();
   }
 }
 function check() { // answers with a pass from Cloudflare. Most people see nothing, and some have to tick a box
@@ -102,7 +102,7 @@ async function get(phone) {
     const pass = await check().catch(() => '');
     if (!pass) return sorry('bot');
     // Sent as plain text on purpose: Google's scripts can't answer the check a browser makes before sending JSON.
-    const answer = await (await fetch(SERVICE, { method: 'POST', body: JSON.stringify({ phone, person: person(), pass }) })).json();
+    const answer = await (await fetch(SERVICE, { method: 'POST', body: JSON.stringify({ phone, person: person(phone), pass }) })).json();
     if (!answer.code) return sorry(answer.why);
     const store = STORES[answer.phone];
     $('code').textContent = answer.code;
