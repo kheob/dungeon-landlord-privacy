@@ -21,6 +21,7 @@ button:focus-visible, .go:focus-visible { outline: 3px solid #13262b; outline-of
 button.minor { background: #2b4a50; color: #f3efe2; }
 #code { margin: 0 0 14px; padding: 14px; background: #0c191d; border-radius: 8px; font: 700 21px/1.3 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
 .small { font-size: 14px; color: #b9c7c4; }
+#stores a { display: block; padding: 10px; }
 [hidden] { display: none; }
 </style>
 </head>
@@ -46,14 +47,17 @@ button.minor { background: #2b4a50; color: #f3efe2; }
 <button id="again">Try again</button>
 </section>
 <div id="check"></div>
+<p id="stores"></p>
 <p id="news" role="status"></p>
 </main>
 <script>
 const SERVICE = 'https://script.google.com/macros/s/AKfycby7TSm3Y57MHfElM0KKzTbCsjyUf-W9vUiRzNHgmz4SWjYi_qP7J3b0wIH04NZLoAbA-Q/exec'; // the web address of the script in the Google Sheet. See store/codes/README.md
 const SITE_KEY = '0x4AAAAAAG-CUUSR464nn2il'; // the bot check's public key, from Cloudflare Turnstile. The secret one stays in the script
+// page: the game in that store. While it is empty, the button for that phone is off and says "coming soon".
+// When the iPhone version is on sale, put https://apps.apple.com/app/id6851079516 there.
 const STORES = {
-  iPhone: { go: 'Open the App Store', at: 'https://apps.apple.com/redeem?code=', how: 'If that doesn\'t work, open the App Store on your iPhone or iPad, tap your picture, then "Redeem Gift Card or Code".' },
-  Android: { go: 'Open Google Play', at: 'https://play.google.com/redeem?code=', how: 'If that doesn\'t work, open Google Play on your phone, tap your picture, then "Payments & subscriptions" and "Redeem code".' },
+  iPhone: { page: '', see: 'See the game on the App Store', go: 'Open the App Store', at: 'https://apps.apple.com/redeem?code=', how: 'If that doesn\'t work, open the App Store on your iPhone or iPad, tap your picture, then "Redeem Gift Card or Code".' },
+  Android: { page: 'https://play.google.com/store/apps/details?id=com.kheob.dungeonlandlord', see: 'See the game on Google Play', go: 'Open Google Play', at: 'https://play.google.com/redeem?code=', how: 'If that doesn\'t work, open Google Play on your phone, tap your picture, then "Payments & subscriptions" and "Redeem code".' },
 };
 const SORRY = { // why there is no code: a heading, what to do, and whether trying again can help
   soon: ['Not open yet', 'There are no codes to give out yet. Please come back later.', false],
@@ -66,6 +70,7 @@ let asked = ''; // the phone they last picked
 
 function show(part) {
   for (const id of ['ask', 'given', 'sorry']) $(id).hidden = id !== part;
+  $('stores').hidden = part === 'given'; // there, the big button is the way to the store
   $('news').textContent = '';
 }
 function sorry(why) {
@@ -113,10 +118,22 @@ async function get(phone) {
   } catch (e) {
     sorry('busy');
   } finally {
-    buttons.forEach(b => b.disabled = false);
+    buttons.forEach(b => b.disabled = closed(b));
   }
 }
-document.querySelectorAll('[data-phone]').forEach(b => b.onclick = () => get(b.dataset.phone));
+const closed = b => !!b.dataset.phone && !STORES[b.dataset.phone].page;
+document.querySelectorAll('[data-phone]').forEach(b => {
+  b.onclick = () => get(b.dataset.phone);
+  b.disabled = closed(b);
+  if (closed(b)) b.append(': coming soon');
+});
+for (const { page, see } of Object.values(STORES)) if (page) {
+  const a = document.createElement('a');
+  a.href = page;
+  a.textContent = see;
+  a.rel = 'noreferrer';
+  $('stores').append(a);
+}
 $('again').onclick = () => get(asked);
 $('copy').onclick = async () => {
   try {
