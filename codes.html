@@ -71,7 +71,7 @@ let asked = ''; // the phone they last picked
 
 function show(part) {
   for (const id of ['ask', 'given', 'sorry']) $(id).hidden = id !== part;
-  $('stores').hidden = part === 'given'; // there, the big button is the way to the store
+  $('stores').hidden = part === 'ask'; // the links to the game come after they ask for a code
   $('news').textContent = '';
 }
 function sorry(why) {
