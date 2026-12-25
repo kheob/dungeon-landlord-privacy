@@ -55,9 +55,8 @@ button.minor { background: #2b4a50; color: #f3efe2; }
 const SERVICE = 'https://script.google.com/macros/s/AKfycby7TSm3Y57MHfElM0KKzTbCsjyUf-W9vUiRzNHgmz4SWjYi_qP7J3b0wIH04NZLoAbA-Q/exec'; // the web address of the script in the Google Sheet. See store/codes/README.md
 const SITE_KEY = '0x4AAAAAAG-CUUSR464nn2il'; // the bot check's public key, from Cloudflare Turnstile. The secret one stays in the script
 // page: the game in that store. While it is empty, the button for that phone is off and says "coming soon".
-// When the iPhone version is on sale, put https://apps.apple.com/app/id6851079516 there.
 const STORES = {
-  iPhone: { page: '', see: 'See the game on the App Store', go: 'Open the App Store', at: 'https://apps.apple.com/redeem?code=', how: 'If that doesn\'t work, open the App Store on your iPhone or iPad, tap your picture, then "Redeem Gift Card or Code".' },
+  iPhone: { page: 'https://apps.apple.com/app/id6851079516', see: 'See the game on the App Store', go: 'Open the App Store', at: 'https://apps.apple.com/redeem?code=', how: 'If that doesn\'t work, open the App Store on your iPhone or iPad, tap your picture, then "Redeem Gift Card or Code".' },
   Android: { page: 'https://play.google.com/store/apps/details?id=com.kheob.dungeonlandlord', see: 'See the game on Google Play', go: 'Open Google Play', at: 'https://play.google.com/redeem?code=', how: 'If that doesn\'t work, open Google Play on your phone, tap your picture, then "Payments & subscriptions" and "Redeem code".' },
 };
 const SORRY = { // why there is no code: a heading, what to do, and whether trying again can help
